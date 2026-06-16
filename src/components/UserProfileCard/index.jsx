@@ -1,22 +1,8 @@
 import "./UserProfileCard.css";
 import achievementIcon from "../../assets/achievement.png";
-import useUserProfile from "../../hooks/useUserProfile";
 
-export default function UserProfileCard() {
-  const { data: user, isLoading, error } = useUserProfile();
+export default function UserProfileCard({ user }) {
   let memberSince = "";
-
-  if (isLoading) {
-    return <p>Chargement...</p>;
-  }
-
-  if (error) {
-    return (
-      <p className="error">
-        Erreur lors du chargement des données utilisateur.
-      </p>
-    );
-  }
 
   if (!user) {
     return <p>Aucune donnée utilisateur disponible.</p>;

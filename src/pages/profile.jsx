@@ -1,4 +1,4 @@
-import useUserProfile from "../hooks/useUserProfile";
+import { useLoaderData } from "react-router-dom";
 import "./profile.css";
 
 function formatDuration(minutes = 0) {
@@ -26,15 +26,7 @@ function formatGender(gender) {
 }
 
 export default function Profile() {
-  const { data: user, isLoading, error } = useUserProfile();
-
-  if (isLoading) {
-    return <p>Chargement...</p>;
-  }
-
-  if (error) {
-    return <p className="error">Erreur lors du chargement du profil.</p>;
-  }
+  const { user } = useLoaderData();
 
   if (!user) {
     return <p>Aucune donnée utilisateur disponible.</p>;

@@ -9,6 +9,7 @@ import ErrorPage from "./error-page";
 import Profile from "./pages/profile";
 import Dashboard from "./pages/dashboard";
 import Login from "./pages/login";
+import { dashboardLoader, profileLoader } from "./services/loaders";
 
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -25,10 +26,12 @@ const router = createBrowserRouter([
     children: [
       {
         path: "dashboard",
+        loader: dashboardLoader,
         element: <Dashboard />,
       },
       {
         path: "profile",
+        loader: profileLoader,
         element: <Profile />,
       },
     ],

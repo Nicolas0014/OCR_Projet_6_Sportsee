@@ -25,7 +25,7 @@ function getStartOfWeekMonday(date) {
   return d;
 }
 
-export default function HeartRateSection() {
+export default function HeartRateSection({ initialRuns = [] }) {
   const [currentWeekSelected, setCurrentWeekSelected] = useState(new Date());
   const [averageBpm, setAverageBpm] = useState(0);
   const [isChartHovered, setIsChartHovered] = useState(false);
@@ -34,11 +34,21 @@ export default function HeartRateSection() {
   );
   const [chartData, setChartData] = useState([]);
 
+  const currentWeekMonday = getStartOfWeekMonday(new Date());
+  const isInitialWeek =
+    getStartOfWeekMonday(currentWeekSelected).getTime() ===
+    currentWeekMonday.getTime();
+
   const {
-    data: runsData = [],
+    data: fetchedRuns = [],
     isLoading,
     error,
-  } = useRuns(selectedPeriod.startWeek, selectedPeriod.endWeek);
+  } = useRuns(
+    isInitialWeek ? null : selectedPeriod.startWeek,
+    isInitialWeek ? null : selectedPeriod.endWeek,
+  );
+
+  const runsData = isInitialWeek ? initialRuns : fetchedRuns;
 
   useEffect(() => {
     setSelectedPeriod(getWeekBounds(currentWeekSelected));

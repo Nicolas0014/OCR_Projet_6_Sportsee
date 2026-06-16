@@ -14,6 +14,7 @@ export default function useRuns(startWeek, endWeek) {
 
   useEffect(() => {
     async function loadRuns(startWeek, endWeek) {
+      if (!startWeek || !endWeek) return;
       setIsLoading(true);
       setError(null);
 
