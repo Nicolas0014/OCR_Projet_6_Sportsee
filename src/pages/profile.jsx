@@ -69,7 +69,7 @@ export default function Profile() {
   console.log(user);
 
   return (
-    <section id="profile" className="profile-page container">
+    <section id="profile" className="profile-page container fade-page">
       <div className="profile-page__left-column">
         <article className="profile-page__card profile-page__identity">
           <img

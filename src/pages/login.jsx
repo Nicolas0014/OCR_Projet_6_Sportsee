@@ -39,7 +39,7 @@ export default function Login() {
   };
 
   return (
-    <div id="login">
+    <div id="login" className="fade-page">
       {/* ── Left panel ── */}
       <div className="login__left">
         <img src={logo} alt="SportSee logo" className="login__logo" />

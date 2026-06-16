@@ -11,7 +11,7 @@ export default function Dashboard() {
   const { user, runs, currentWeekStart, currentWeekEnd } = useLoaderData();
 
   return (
-    <div id="dashboard">
+    <div id="dashboard" className="fade-page">
       <UserProfileCard user={user} />
 
       <div className="charts-row">
