@@ -5,8 +5,8 @@
 }
 
 .period-selector__btn {
-  width: 32px;
-  height: 32px;
+  width: 25px;
+  height: 25px;
   border-radius: 8px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -17,7 +17,7 @@
   padding: 0;
   box-shadow: none;
   color: var(--color-text);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   transition:
     background-color 0.18s ease,
@@ -37,15 +37,20 @@
 }
 
 .period-selector__chevron {
-  display: block;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 22px;
+  line-height: 0.9;
   user-select: none;
 }
 
 .period-selector__label {
   font-size: var(--font-size-xs);
   color: var(--color-gray-dark);
-  min-width: 120px;
+  min-width: 90px;
   text-align: center;
   white-space: nowrap;
 }

@@ -1,0 +1,208 @@
+@media (max-width: 1024px) {
+  .container {
+    max-width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .auth-navbar {
+    position: static;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .auth-navbar__logo {
+    height: 28px;
+  }
+
+  .auth-navbar__links {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 14px;
+  }
+
+  .auth-content {
+    margin-top: 0;
+    padding: 20px 16px;
+  }
+
+  #dashboard {
+    padding: 0;
+    gap: 16px;
+  }
+
+  .charts-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .charts-row__left,
+  .charts-row__right {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .profile-card {
+    padding: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-card__identity,
+  .profile-card__stats {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .profile-card__avatar-wrapper {
+    width: 88px;
+    height: 88px;
+  }
+
+  .profile-page {
+    padding: 0;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+
+  .profile-page__card {
+    padding: 18px;
+  }
+
+  .profile-page__stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .graph-card {
+    padding: 18px 16px 14px;
+  }
+
+  .graph-card__header {
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .period-selector {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .period-selector__label {
+    min-width: 0;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .weekly-recap {
+    padding-top: 16px;
+    gap: 12px;
+  }
+
+  .weekly-recap__content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .weekly-recap__goal-card,
+  .weekly-recap__summary-card {
+    min-height: auto;
+  }
+
+  .weekly-recap__goal-card {
+    flex: 1 1 auto;
+  }
+
+  .weekly-recap__chart-wrap {
+    margin-top: 8px;
+    height: 160px;
+  }
+
+  .weekly-recap__legend {
+    position: static;
+  }
+
+  .weekly-recap__legend--done,
+  .weekly-recap__legend--left {
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+  }
+
+  #login {
+    width: 100%;
+    min-height: 100vh;
+    height: auto;
+    overflow: auto;
+    flex-direction: column;
+  }
+
+  .login__left,
+  .login__right {
+    width: 100%;
+  }
+
+  .login__left {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .login__card {
+    padding: 24px 20px;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .login__right {
+    min-height: 240px;
+    max-height: 42vh;
+  }
+
+  .login__caption {
+    right: 16px;
+    bottom: 16px;
+    max-width: min(320px, calc(100% - 32px));
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-navbar__links {
+    border-radius: 14px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .auth-navbar__links li + li::before {
+    content: none;
+  }
+
+  .auth-navbar__link,
+  .auth-navbar__logout {
+    font-size: 0.8125rem;
+  }
+
+  .profile-card__stat-box {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .graph-card__info {
+    font-size: 1.125rem;
+  }
+
+  .weekly-recap__goal-title {
+    font-size: 1.5rem;
+  }
+
+  .login__caption {
+    position: static;
+    margin: 12px 16px 16px;
+    max-width: none;
+  }
+}

@@ -56,9 +56,12 @@ export default function WeeklyRecap() {
     return <p>Aucune donnée utilisateur disponible.</p>;
   }
 
+  const remainingRuns = Math.max(0, (user.weeklyGoals || 0) - runs.length);
+
   const stats = {
     weeklyGoals: user.weeklyGoals || 0,
     completedRuns: runs.length,
+    remainingRuns,
     totalDistance: runs.reduce(
       (sum, run) => sum + (Number(run.distance) || 0),
       0,
@@ -71,7 +74,7 @@ export default function WeeklyRecap() {
       { name: "réalisées", value: runs.length },
       {
         name: "restantes",
-        value: Math.max(0, (user.weeklyGoals || 0) - runs.length),
+        value: remainingRuns,
       },
     ],
   };
@@ -104,8 +107,8 @@ export default function WeeklyRecap() {
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={42}
-                  outerRadius={60}
+                  innerRadius={34}
+                  outerRadius={66}
                   startAngle={90}
                   endAngle={-270}
                   paddingAngle={stats.remainingRuns > 0 ? 2 : 0}

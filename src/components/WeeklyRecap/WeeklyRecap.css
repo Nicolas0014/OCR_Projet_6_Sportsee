@@ -76,13 +76,13 @@
 }
 
 .weekly-recap__legend--done {
-  left: 4px;
-  bottom: 32px;
+  left: 22px;
+  bottom: 48px;
 }
 
 .weekly-recap__legend--left {
-  right: 6px;
-  top: 10px;
+  right: 24px;
+  top: 30px;
 }
 
 .weekly-recap__dot {

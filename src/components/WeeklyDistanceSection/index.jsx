@@ -10,13 +10,99 @@ import {
   YAxis,
 } from "recharts";
 import GraphCard from "../GraphCard";
-import { formatMonthLabel } from "../../utils/formatHelpers";
-import { getMonthBounds } from "../../utils/dateHelpers";
 import useRuns from "../../hooks/useRuns";
 
+function toISODateLocal(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function startOfDay(dateInput) {
+  const date = new Date(dateInput);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function addDays(dateInput, days) {
+  const date = new Date(dateInput);
+  date.setDate(date.getDate() + days);
+  return date;
+}
+
+function getMonday(dateInput) {
+  const date = startOfDay(dateInput);
+  const day = (date.getDay() + 6) % 7;
+  return addDays(date, -day);
+}
+
+function formatRangeLabel(startDate, endDate) {
+  const monthNames = [
+    "janvier",
+    "fevrier",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "aout",
+    "septembre",
+    "octobre",
+    "novembre",
+    "decembre",
+  ];
+
+  const formatDate = (date) => {
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = monthNames[date.getMonth()];
+    return `${day} ${month}`;
+  };
+
+  return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+}
+
+function WeeklyDistanceTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+
+  const point = payload[0]?.payload;
+  const value = Number(payload[0]?.value || 0).toFixed(1);
+
+  return (
+    <div
+      style={{
+        background: "var(--color-surface)",
+        border: "1px solid var(--color-border)",
+        borderRadius: "10px",
+        padding: "8px 10px",
+        boxShadow: "0 4px 16px rgba(11, 35, 244, 0.08)",
+      }}
+    >
+      <p
+        style={{ margin: 0, fontSize: "11px", color: "var(--color-gray-dark)" }}
+      >
+        {point?.rangeLabel || ""}
+      </p>
+      <p
+        style={{
+          margin: "2px 0 0",
+          fontSize: "12px",
+          fontWeight: 600,
+          color: "var(--color-primary)",
+        }}
+      >
+        {value} km
+      </p>
+    </div>
+  );
+}
+
 export default function WeeklyDistanceSection() {
-  const [currentMonthSelected, setCurrentMonthSelected] = useState(new Date());
+  const [blockOffset, setBlockOffset] = useState(0);
   const [averageDistance, setAverageDistance] = useState(0);
+  const [isChartHovered, setIsChartHovered] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState({
     startDate: null,
     endDate: null,
@@ -30,58 +116,51 @@ export default function WeeklyDistanceSection() {
   } = useRuns(selectedPeriod.startDate, selectedPeriod.endDate);
 
   useEffect(() => {
-    const { startDate, endDate } = getMonthBounds(currentMonthSelected);
+    const today = startOfDay(new Date());
+    const currentWeekMonday = getMonday(today);
+    const blockStart = addDays(currentWeekMonday, -21 - blockOffset * 28);
+    const blockEnd = blockOffset === 0 ? today : addDays(blockStart, 27);
+    const startDate = toISODateLocal(blockStart);
+    const endDate = toISODateLocal(blockEnd);
+
     setSelectedPeriod({ startDate, endDate });
-  }, [currentMonthSelected]);
+  }, [blockOffset]);
 
   useEffect(() => {
-    // Mettre à jour les calculs d'affichage dès que les données de runs sont chargées
-    const totalDistance = (runsData || []).reduce(
-      (sum, run) => sum + run.distance,
-      0,
-    );
+    if (!selectedPeriod.startDate || !selectedPeriod.endDate) {
+      return;
+    }
 
-    const averageDistance =
-      (runsData || []).length > 0 ? totalDistance / runsData.length : 0;
-    setAverageDistance(averageDistance.toFixed(1));
-  }, [runsData]);
+    const periodStart = startOfDay(selectedPeriod.startDate);
+    const periodEnd = startOfDay(selectedPeriod.endDate);
 
-  useEffect(() => {
-    // Construit S1..S4/S5 selon le mois sélectionné, puis injecte 0 km si semaine vide.
-    const year = currentMonthSelected.getFullYear();
-    const month = currentMonthSelected.getMonth();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const weekCount = Math.ceil(daysInMonth / 7);
-    const monthNumber = String(month + 1).padStart(2, "0");
+    const weeks = Array.from({ length: 4 }, (_, index) => {
+      const weekStart = addDays(periodStart, index * 7);
+      const nominalWeekEnd = addDays(weekStart, 6);
+      const weekEnd = nominalWeekEnd > periodEnd ? periodEnd : nominalWeekEnd;
 
-    const formatRangeLabel = (startDay, endDay) => {
-      const paddedStartDay = String(startDay).padStart(2, "0");
-      const paddedEndDay = String(endDay).padStart(2, "0");
-
-      return `${paddedStartDay}/${monthNumber} - ${paddedEndDay}/${monthNumber}`;
-    };
-
-    const weeks = Array.from({ length: weekCount }, (_, index) => ({
-      week: `S${index + 1}`,
-      distanceSum: 0,
-      runCount: 0,
-      rangeLabel: formatRangeLabel(
-        index * 7 + 1,
-        Math.min(daysInMonth, index * 7 + 7),
-      ),
-    }));
+      return {
+        week: `S${index + 1}`,
+        distanceSum: 0,
+        runCount: 0,
+        rangeLabel: formatRangeLabel(weekStart, weekEnd),
+      };
+    });
 
     (runsData || []).forEach((run) => {
-      const runDate = new Date(run.date);
+      const runDate = startOfDay(run.date);
 
-      if (runDate.getFullYear() !== year || runDate.getMonth() !== month) {
+      if (runDate < periodStart || runDate > periodEnd) {
         return;
       }
 
-      const weekIndex = Math.min(
-        weekCount - 1,
-        Math.floor((runDate.getDate() - 1) / 7),
-      );
+      const diffDays = Math.floor((runDate - periodStart) / 86400000);
+      const weekIndex = Math.floor(diffDays / 7);
+
+      if (weekIndex < 0 || weekIndex > 3) {
+        return;
+      }
+
       weeks[weekIndex].distanceSum += run.distance;
       weeks[weekIndex].runCount += 1;
     });
@@ -96,7 +175,21 @@ export default function WeeklyDistanceSection() {
     }));
 
     setChartData(nextChartData);
-  }, [currentMonthSelected, runsData]);
+
+    const totalDistanceSum = weeks.reduce((sum, w) => sum + w.distanceSum, 0);
+    const totalRunCount = weeks.reduce((sum, w) => sum + w.runCount, 0);
+    const overallAverage =
+      totalRunCount > 0 ? totalDistanceSum / totalRunCount : 0;
+    setAverageDistance(overallAverage.toFixed(1));
+  }, [runsData, selectedPeriod.startDate, selectedPeriod.endDate]);
+
+  const periodLabel =
+    selectedPeriod.startDate && selectedPeriod.endDate
+      ? formatRangeLabel(
+          startOfDay(selectedPeriod.startDate),
+          startOfDay(selectedPeriod.endDate),
+        )
+      : "";
 
   if (isLoading) {
     return <p>Chargement...</p>;
@@ -106,55 +199,45 @@ export default function WeeklyDistanceSection() {
     <GraphCard
       info={`${averageDistance} km en moyenne`}
       color="primary"
-      description="Total des kilomètres du mois"
+      description="Distance moyenne par semaine sur 4 semaines glissantes"
       periodSelectorProps={{
-        label: formatMonthLabel(currentMonthSelected),
+        label: periodLabel,
+        canGoPrev: true,
+        canGoNext: blockOffset > 0,
         onPrev: () => {
-          setCurrentMonthSelected((prev) => {
-            const next = new Date(prev);
-            next.setMonth(next.getMonth() - 1);
-            return next;
-          });
+          setBlockOffset((prev) => prev + 1);
         },
         onNext: () => {
-          setCurrentMonthSelected((prev) => {
-            const next = new Date(prev);
-            next.setMonth(next.getMonth() + 1);
-            return next;
-          });
+          setBlockOffset((prev) => Math.max(0, prev - 1));
         },
       }}
     >
       {!error && (runsData || []).length === 0 && (
-        <p>Aucune donnée disponible pour ce mois.</p>
+        <p>Aucune donnée disponible pour ces 4 semaines.</p>
       )}
-      <ResponsiveContainer width="100%" aspect={1.6}>
+      <ResponsiveContainer width="100%" height={310}>
         <BarChart
           data={chartData}
-          margin={{ top: 10, right: 16, bottom: 0, left: -16 }}
+          onMouseEnter={() => setIsChartHovered(true)}
+          onMouseLeave={() => setIsChartHovered(false)}
         >
-          <CartesianGrid stroke="var(--color-gray-light)" vertical={false} />
+          <CartesianGrid vertical={false} />
           <XAxis
             dataKey="week"
-            tick={{ fontSize: 11, fill: "var(--color-gray-dark)" }}
-            axisLine={false}
-            tickLine={false}
+            tick={{ fontSize: 11 }}
+            tickMargin={10}
+            padding={{ left: 8, right: 8 }}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: "var(--color-gray-dark)" }}
-            axisLine={false}
-            tickLine={false}
-            unit=" km"
+            tick={{ fontSize: 11 }}
+            tickMargin={10}
             domain={[0, "auto"]}
+            tickCount={4}
           />
           <Tooltip
-            formatter={(val) => [
-              `${Number(val).toFixed(1)} km`,
-              "Distance moy.",
-            ]}
-            labelFormatter={(_, payload) =>
-              payload?.[0]?.payload?.rangeLabel || ""
-            }
+            shared
+            cursor={{ fill: "rgba(11, 35, 244, 0.08)" }}
+            content={<WeeklyDistanceTooltip />}
           />
           <Legend
             wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}
@@ -165,9 +248,14 @@ export default function WeeklyDistanceSection() {
           <Bar
             dataKey="avgDistance"
             name="Distance moy. (km)"
-            barSize={28}
-            fill="var(--color-primary)"
-            radius={[4, 4, 0, 0]}
+            barSize={14}
+            fill={
+              isChartHovered
+                ? "var(--color-primary)"
+                : "var(--color-primary-light)"
+            }
+            activeBar={{ fill: "var(--color-primary)" }}
+            radius={30}
           />
         </BarChart>
       </ResponsiveContainer>
