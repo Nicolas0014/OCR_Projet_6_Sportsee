@@ -156,10 +156,6 @@ export default function HeartRateSection({ initialRuns = [] }) {
             tickCount={4}
             allowDecimals={false}
           />
-          <Tooltip
-            formatter={(val, name) => [val !== null ? `${val} bpm` : "-", name]}
-            labelFormatter={(label) => `Jour ${label}`}
-          />
           <Legend
             wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}
             formatter={(value) => (

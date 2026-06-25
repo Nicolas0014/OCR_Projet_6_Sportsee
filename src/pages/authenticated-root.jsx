@@ -1,4 +1,4 @@
-import { Outlet, NavLink } from "react-router-dom";
+import { Outlet, NavLink, useNavigation } from "react-router-dom";
 import "./authenticated-root.css";
 import logo from "../assets/logo.png";
 import { Navigate } from "react-router-dom";
@@ -6,6 +6,7 @@ import { AuthContext } from "../contexts/AuthContext";
 import { useContext } from "react";
 
 export default function AuthenticatedRoot() {
+  const navigation = useNavigation();
   const { authToken, isAuthLoading, logout } = useContext(AuthContext);
 
   if (isAuthLoading) {
@@ -15,6 +16,8 @@ export default function AuthenticatedRoot() {
   if (!authToken) {
     return <Navigate to="/login" />;
   }
+
+  const isLoading = navigation.state === "loading";
 
   return (
     <div className="auth-layout">
@@ -52,9 +55,32 @@ export default function AuthenticatedRoot() {
         </nav>
       </header>
 
-      <main className="auth-content">
-        <Outlet />
-      </main>
+      <>
+        {isLoading && (
+          <div className="loader-overlay">
+            <div className="loader-spinner" />
+          </div>
+        )}
+
+        <main className="auth-content">
+          <Outlet />
+        </main>
+      </>
+      <footer>
+        <div className="auth-footer container">
+          <p className="auth-footer__text">
+            &copy;SportSee Tous droits réservés.
+          </p>
+          <div className="auth-footer__links">
+            <a href="#" className="auth-footer__link">
+              Conditions générales
+            </a>
+            <a href="#" className="auth-footer__link">
+              Contact
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

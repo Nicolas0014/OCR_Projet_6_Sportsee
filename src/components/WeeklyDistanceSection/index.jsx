@@ -73,24 +73,19 @@ function WeeklyDistanceTooltip({ active, payload }) {
   return (
     <div
       style={{
-        background: "var(--color-surface)",
-        border: "1px solid var(--color-border)",
+        background: "black",
         borderRadius: "10px",
-        padding: "8px 10px",
-        boxShadow: "0 4px 16px rgba(11, 35, 244, 0.08)",
+        padding: "24px 12px",
       }}
     >
-      <p
-        style={{ margin: 0, fontSize: "11px", color: "var(--color-gray-dark)" }}
-      >
+      <p style={{ margin: 0, fontSize: "11px", color: "white" }}>
         {point?.rangeLabel || ""}
       </p>
       <p
         style={{
-          margin: "2px 0 0",
-          fontSize: "12px",
-          fontWeight: 600,
-          color: "var(--color-primary)",
+          margin: "0",
+          fontSize: "18px",
+          color: "white",
         }}
       >
         {value} km

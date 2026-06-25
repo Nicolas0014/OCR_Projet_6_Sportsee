@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import useUserProfile from "../../hooks/useUserProfile";
-import useRuns from "../../hooks/useRuns";
 import { getWeekBounds } from "../../utils/dateHelpers";
 import "./WeeklyRecap.css";
 
@@ -13,65 +11,45 @@ function formatDateRange(startDate, endDate) {
   return `Du ${start} au ${end}`;
 }
 
-export default function WeeklyRecap() {
+export default function WeeklyRecap({
+  user,
+  initialRuns = [],
+  currentWeekStart,
+  currentWeekEnd,
+}) {
   const [selectedPeriod, setSelectedPeriod] = useState({
     startDate: null,
     endDate: null,
   });
 
-  useEffect(() => {
-    const today = new Date();
-    const { startWeek, endWeek } = getWeekBounds(today);
-    setSelectedPeriod({ startDate: startWeek, endDate: endWeek });
-  }, []);
-
   const weekLabel = useMemo(
-    () => formatDateRange(selectedPeriod.startDate, selectedPeriod.endDate),
-    [selectedPeriod.endDate, selectedPeriod.startDate],
+    () => formatDateRange(currentWeekStart, currentWeekEnd),
+    [currentWeekStart, currentWeekEnd],
   );
-
-  const {
-    data: user,
-    isLoading: isUserLoading,
-    error: userError,
-  } = useUserProfile();
-  console.log("user dans WeeklyRecap", user);
-  const {
-    data: runs = [],
-    isLoading: isRunsLoading,
-    error: runsError,
-  } = useRuns(selectedPeriod.startDate, selectedPeriod.endDate);
-
-  if (isUserLoading || isRunsLoading) {
-    return <p>Chargement...</p>;
-  }
-
-  if (userError || runsError) {
-    return (
-      <p className="error">Erreur lors du chargement du recap hebdomadaire.</p>
-    );
-  }
 
   if (!user) {
     return <p>Aucune donnée utilisateur disponible.</p>;
   }
 
-  const remainingRuns = Math.max(0, (user.weeklyGoals || 0) - runs.length);
+  const remainingRuns = Math.max(
+    0,
+    (user.weeklyGoals || 0) - initialRuns.length,
+  );
 
   const stats = {
     weeklyGoals: user.weeklyGoals || 0,
-    completedRuns: runs.length,
+    completedRuns: initialRuns.length,
     remainingRuns,
-    totalDistance: runs.reduce(
+    totalDistance: initialRuns.reduce(
       (sum, run) => sum + (Number(run.distance) || 0),
       0,
     ),
-    totalDuration: runs.reduce(
+    totalDuration: initialRuns.reduce(
       (sum, run) => sum + (Number(run.duration) || 0),
       0,
     ),
     chartData: [
-      { name: "réalisées", value: runs.length },
+      { name: "réalisées", value: initialRuns.length },
       {
         name: "restantes",
         value: remainingRuns,

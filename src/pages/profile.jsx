@@ -66,8 +66,6 @@ export default function Profile() {
     },
   ];
 
-  console.log(user);
-
   return (
     <section id="profile" className="profile-page container fade-page">
       <div className="profile-page__left-column">
